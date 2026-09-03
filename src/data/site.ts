@@ -1,5 +1,17 @@
 import type { NavLink, SiteConfig } from "@/types/site";
 
+const PRODUCTION_SITE_URL = "https://mohamed-bakuly-portfolio.vercel.app";
+const DEV_SITE_URL = "http://localhost:3000";
+
+function resolveSiteUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+
+  return process.env.NODE_ENV === "production"
+    ? PRODUCTION_SITE_URL
+    : DEV_SITE_URL;
+}
+
 export const siteConfig: SiteConfig = {
   name: "Mohamed Bakuly",
   fullName: "Mohamed Rashid Khamis Bakuly",
@@ -16,7 +28,7 @@ export const siteConfig: SiteConfig = {
   location: "Nairobi, Kenya",
   email: "mohamed.bakuly@gmail.com",
   cvHref: "/cv/mohamed-bakuly-cv.pdf",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: resolveSiteUrl(),
 };
 
 export const primaryNav: NavLink[] = [
