@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { contactSchema, type ContactInput } from "@/lib/contact";
+import { contactLimits, contactSchema, type ContactInput } from "@/lib/contact";
 
 type FormStatus = "idle" | "loading" | "success" | "error";
+
+const FRIENDLY_SERVER_ERROR =
+  "Something went wrong. Please email me directly.";
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [serverError, setServerError] = useState<string | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
   const {
     register,
     handleSubmit,
@@ -23,6 +27,12 @@ export function ContactForm() {
       message: "",
     },
   });
+
+  useEffect(() => {
+    if (status === "success") {
+      successRef.current?.focus();
+    }
+  }, [status]);
 
   async function onSubmit(values: ContactInput) {
     const parsed = contactSchema.safeParse(values);
@@ -45,11 +55,19 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
-      const payload = (await response.json()) as { ok?: boolean; error?: string };
+
+      let payload: { ok?: boolean; error?: string } | null = null;
+      try {
+        payload = (await response.json()) as { ok?: boolean; error?: string };
+      } catch {
+        setStatus("error");
+        setServerError(FRIENDLY_SERVER_ERROR);
+        return;
+      }
 
       if (!response.ok || !payload.ok) {
         setStatus("error");
-        setServerError(payload.error ?? "Something went wrong. Please email me directly.");
+        setServerError(payload.error ?? FRIENDLY_SERVER_ERROR);
         return;
       }
 
@@ -57,14 +75,18 @@ export function ContactForm() {
       reset();
     } catch {
       setStatus("error");
-      setServerError("The message could not be sent. Please try again or email me directly.");
+      setServerError(
+        "The message could not be sent. Please try again or email me directly.",
+      );
     }
   }
 
   if (status === "success") {
     return (
       <div
-        className="border border-border bg-surface px-6 py-10"
+        ref={successRef}
+        tabIndex={-1}
+        className="border border-border bg-surface px-6 py-10 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus)]"
         role="status"
         aria-live="polite"
       >
@@ -86,20 +108,56 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
       <Field label="Name" error={errors.name?.message} htmlFor="name">
-        <input id="name" autoComplete="name" {...register("name")} />
+        <input
+          id="name"
+          autoComplete="name"
+          maxLength={contactLimits.name}
+          {...register("name")}
+          aria-invalid={errors.name ? true : undefined}
+          aria-describedby={errors.name ? "name-error" : undefined}
+        />
       </Field>
       <Field label="Email" error={errors.email?.message} htmlFor="email">
-        <input id="email" type="email" autoComplete="email" {...register("email")} />
+        <input
+          id="email"
+          type="email"
+          autoComplete="email"
+          maxLength={contactLimits.email}
+          {...register("email")}
+          aria-invalid={errors.email ? true : undefined}
+          aria-describedby={errors.email ? "email-error" : undefined}
+        />
       </Field>
-      <Field label="Organisation" optional error={errors.organisation?.message} htmlFor="organisation">
-        <input id="organisation" autoComplete="organization" {...register("organisation")} />
+      <Field
+        label="Organisation"
+        optional
+        error={errors.organisation?.message}
+        htmlFor="organisation"
+      >
+        <input
+          id="organisation"
+          autoComplete="organization"
+          maxLength={contactLimits.organisation}
+          {...register("organisation")}
+          aria-invalid={errors.organisation ? true : undefined}
+          aria-describedby={
+            errors.organisation ? "organisation-error" : undefined
+          }
+        />
       </Field>
       <Field label="Message" error={errors.message?.message} htmlFor="message">
-        <textarea id="message" rows={6} {...register("message")} />
+        <textarea
+          id="message"
+          rows={6}
+          maxLength={contactLimits.message}
+          {...register("message")}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? "message-error" : undefined}
+        />
       </Field>
 
       {status === "error" && serverError ? (
-        <p className="text-sm text-accent" role="alert">
+        <p className="max-w-[320px] text-sm break-words text-accent" role="alert">
           {serverError}
         </p>
       ) : null}
@@ -107,7 +165,8 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex min-h-12 items-center bg-foreground px-6 text-sm font-medium text-background disabled:opacity-60"
+        aria-busy={status === "loading" || undefined}
+        className="inline-flex min-h-12 min-w-[9.75rem] items-center justify-center bg-foreground px-6 text-sm font-medium text-background transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus)] disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         {status === "loading" ? "Sending…" : "Send message"}
       </button>
@@ -128,17 +187,36 @@ function Field({
   optional?: boolean;
   children: React.ReactNode;
 }) {
+  const errorId = `${htmlFor}-error`;
+
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2">
       <label htmlFor={htmlFor} className="t-label text-muted">
         {label}
-        {optional ? <span className="ml-2 normal-case tracking-normal">Optional</span> : null}
+        {optional ? (
+          <span className="ml-2 normal-case tracking-normal">Optional</span>
+        ) : null}
       </label>
-      <div className="[&_input]:w-full [&_input]:border-b [&_input]:border-border [&_input]:bg-transparent [&_input]:py-3 [&_input]:outline-none [&_textarea]:w-full [&_textarea]:border-b [&_textarea]:border-border [&_textarea]:bg-transparent [&_textarea]:py-3 [&_textarea]:outline-none [&_input:focus]:border-foreground [&_textarea:focus]:border-foreground">
+      <div
+        className={[
+          "[&_input]:w-full [&_input]:min-w-0 [&_input]:border-b [&_input]:border-border [&_input]:bg-transparent [&_input]:py-3 [&_input]:outline-none",
+          "[&_textarea]:w-full [&_textarea]:min-w-0 [&_textarea]:resize-y [&_textarea]:border-b [&_textarea]:border-border [&_textarea]:bg-transparent [&_textarea]:py-3 [&_textarea]:outline-none",
+          "[&_textarea]:break-words [&_textarea]:whitespace-pre-wrap",
+          "[&_input]:transition-[border-color,border-bottom-width] [&_input]:duration-150 [&_input]:ease-out",
+          "[&_textarea]:transition-[border-color,border-bottom-width] [&_textarea]:duration-150 [&_textarea]:ease-out",
+          "[&_input:focus-visible]:border-b-2 [&_input:focus-visible]:border-foreground",
+          "[&_textarea:focus-visible]:border-b-2 [&_textarea:focus-visible]:border-foreground",
+          "motion-reduce:[&_input]:transition-none motion-reduce:[&_textarea]:transition-none",
+        ].join(" ")}
+      >
         {children}
       </div>
       {error ? (
-        <p className="text-sm text-accent" role="alert">
+        <p
+          id={errorId}
+          className="max-w-[320px] text-sm break-words text-accent"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
