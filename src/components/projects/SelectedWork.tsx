@@ -8,7 +8,7 @@ export function SelectedWork() {
   const projects = getFeaturedProjects();
 
   return (
-    <Section id="selected-work" className="border-t border-border">
+    <Section id="selected-work" tabIndex={-1} className="border-t border-border">
       <div className="mb-16 flex flex-col gap-8 md:mb-20 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           title="Selected work"

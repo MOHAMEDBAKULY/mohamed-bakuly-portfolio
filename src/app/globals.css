@@ -49,18 +49,63 @@ body {
   color: var(--on-strong);
 }
 
+:focus {
+  outline: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
+/* High-contrast ring on dark surfaces (mobile nav, strong CTAs) */
+.bg-surface-strong :focus-visible,
+[class*="bg-surface-strong"] :focus-visible,
+.text-on-strong:focus-visible {
+  outline-color: var(--on-strong);
+}
+
+.skip-to-content {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-small, 0.875rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transform: translateY(-160%);
+  transition: transform 150ms var(--ease);
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-to-content {
+    transition: none;
+  }
+}
+
 a,
-button {
+button,
+[role="button"],
+input,
+textarea,
+select,
+summary {
   transition:
     color var(--duration) var(--ease),
     background-color var(--duration) var(--ease),
     border-color var(--duration) var(--ease),
-    transform var(--duration) var(--ease);
+    transform var(--duration) var(--ease),
+    outline-offset var(--duration) var(--ease);
 }
 
 @keyframes mobile-nav-enter {

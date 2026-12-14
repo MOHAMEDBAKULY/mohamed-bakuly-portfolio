@@ -18,7 +18,7 @@ export function ArrowLink({ href, children, className, external, onClick }: Arro
       href={href}
       onClick={onClick}
       className={cn(
-        "group inline-flex items-center gap-2 text-sm font-medium tracking-wide",
+        "group inline-flex items-center gap-2 rounded-[var(--radius-sm)] text-sm font-medium tracking-wide",
         className,
       )}
       {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}

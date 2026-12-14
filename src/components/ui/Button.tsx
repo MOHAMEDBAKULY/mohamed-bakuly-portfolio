@@ -35,7 +35,7 @@ export function Button({
   ...props
 }: ButtonAsButton | ButtonAsLink) {
   const classes = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm font-medium tracking-wide",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-sm)] px-6 text-sm font-medium tracking-wide",
     variants[variant],
     className,
   );

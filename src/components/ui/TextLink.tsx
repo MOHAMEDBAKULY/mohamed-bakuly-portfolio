@@ -15,7 +15,7 @@ export function TextLink({ href, children, className, external }: TextLinkProps)
     <Link
       href={href}
       className={cn(
-        "underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-accent hover:text-accent",
+        "rounded-[var(--radius-sm)] underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-accent hover:text-accent",
         className,
       )}
       {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}

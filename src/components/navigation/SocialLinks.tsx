@@ -21,7 +21,7 @@ export function SocialLinks({ className, variant = "text" }: SocialLinksProps) {
             target="_blank"
             rel="noreferrer"
             onClick={() => track("social_click", { network: item.id })}
-            className="t-small text-muted transition-colors hover:text-foreground"
+            className="t-small rounded-[var(--radius-sm)] text-muted transition-colors hover:text-foreground"
           >
             {variant === "compact" ? item.label : item.label}
           </a>

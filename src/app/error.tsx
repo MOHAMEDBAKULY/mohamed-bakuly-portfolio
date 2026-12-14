@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 
 export default function ErrorPage({
@@ -22,9 +23,12 @@ export default function ErrorPage({
         >
           Try again
         </button>
-        <a href="/work" className="inline-flex min-h-12 items-center px-6 text-sm font-medium">
+        <Link
+          href="/work"
+          className="inline-flex min-h-12 items-center px-6 text-sm font-medium"
+        >
           Selected work
-        </a>
+        </Link>
       </div>
     </Container>
   );

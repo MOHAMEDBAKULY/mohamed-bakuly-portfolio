@@ -18,12 +18,15 @@ export function Footer() {
             <p className="t-small mt-8 text-muted">Nairobi · Kenya</p>
           </div>
 
-          <div className="md:col-span-3">
+          <nav className="md:col-span-3" aria-label="Footer">
             <p className="t-label mb-5">Navigate</p>
             <ul className="space-y-2">
               {footerNav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="t-small text-muted hover:text-foreground">
+                  <Link
+                    href={item.href}
+                    className="t-small rounded-[var(--radius-sm)] text-muted hover:text-foreground"
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -32,13 +35,13 @@ export function Footer() {
                 <a
                   href={siteConfig.cvHref}
                   download
-                  className="t-small text-muted hover:text-foreground"
+                  className="t-small rounded-[var(--radius-sm)] text-muted hover:text-foreground"
                 >
                   Download CV
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
 
           <div className="md:col-span-4 md:justify-self-end">
             <p className="t-label mb-5">Elsewhere</p>
