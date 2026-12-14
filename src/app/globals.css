@@ -63,6 +63,27 @@ button {
     transform var(--duration) var(--ease);
 }
 
+@keyframes mobile-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-nav-enter {
+  animation: mobile-nav-enter 200ms var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-enter {
+    animation: none;
+  }
+}
+
 .editorial-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
