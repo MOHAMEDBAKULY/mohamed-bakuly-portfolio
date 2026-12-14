@@ -17,7 +17,10 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <Container className="grid h-16 grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr] lg:h-[4.5rem]">
-        <Link href="/" className="t-label justify-self-start text-foreground">
+        <Link
+          href="/"
+          className="t-label justify-self-start rounded-[var(--radius-sm)] text-foreground"
+        >
           Mohamed Bakuly
         </Link>
 
@@ -34,14 +37,14 @@ export function Navbar() {
             href={siteConfig.cvHref}
             download
             onClick={() => track("cv_download")}
-            className="t-small text-muted hover:text-foreground"
+            className="t-small rounded-[var(--radius-sm)] text-muted hover:text-foreground"
           >
             Download CV ↓
           </a>
           <Link
             href="/contact"
             onClick={() => track("contact_click", { source: "nav" })}
-            className="t-small inline-flex items-center gap-1 font-medium"
+            className="t-small inline-flex items-center gap-1 rounded-[var(--radius-sm)] font-medium"
           >
             Let&apos;s talk
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -51,9 +54,10 @@ export function Navbar() {
         <button
           ref={menuButtonRef}
           type="button"
-          className="t-label justify-self-end md:hidden"
+          className="t-label inline-flex min-h-11 min-w-11 items-center justify-center justify-self-end rounded-[var(--radius-sm)] md:hidden"
           aria-expanded={open}
           aria-controls="mobile-navigation"
+          aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
           Menu

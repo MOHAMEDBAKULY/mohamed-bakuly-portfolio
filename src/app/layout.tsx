@@ -3,6 +3,7 @@ import { Geist, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/navigation/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import { SkipLink } from "@/components/navigation/SkipLink";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import { siteConfig } from "@/data/site";
 import { socials } from "@/data/socials";
@@ -64,14 +65,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <MotionProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
-          >
-            Skip to content
-          </a>
+          <SkipLink />
           <Navbar />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
           <Footer />
         </MotionProvider>
         <Analytics />

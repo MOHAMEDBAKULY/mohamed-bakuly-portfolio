@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,11 +13,7 @@ type NavLinkProps = {
 
 export function NavLink({ href, children, className, onClick }: NavLinkProps) {
   const pathname = usePathname();
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    setActive(href === "/" ? pathname === "/" : pathname.startsWith(href));
-  }, [href, pathname]);
+  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <Link
@@ -27,6 +22,7 @@ export function NavLink({ href, children, className, onClick }: NavLinkProps) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "t-small tracking-wide transition-colors hover:text-foreground",
+        "rounded-[var(--radius-sm)]",
         active ? "text-foreground" : "text-muted",
         className,
       )}

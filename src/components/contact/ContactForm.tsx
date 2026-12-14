@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { contactLimits, contactSchema, type ContactInput } from "@/lib/contact";
 
@@ -8,6 +8,13 @@ type FormStatus = "idle" | "loading" | "success" | "error";
 
 const FRIENDLY_SERVER_ERROR =
   "Something went wrong. Please email me directly.";
+
+const FIELD_ORDER = [
+  "name",
+  "email",
+  "organisation",
+  "message",
+] as const satisfies readonly (keyof ContactInput)[];
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
@@ -18,6 +25,7 @@ export function ContactForm() {
     handleSubmit,
     reset,
     setError,
+    setFocus,
     formState: { errors },
   } = useForm<ContactInput>({
     defaultValues: {
@@ -28,6 +36,16 @@ export function ContactForm() {
     },
   });
 
+  const errorSummary = useMemo(() => {
+    const messages = FIELD_ORDER.flatMap((field) => {
+      const message = errors[field]?.message;
+      return message ? [`${field}: ${message}`] : [];
+    });
+    if (messages.length === 0) return "";
+    const count = messages.length;
+    return `${count} ${count === 1 ? "error" : "errors"} in the form. ${messages.join(". ")}`;
+  }, [errors]);
+
   useEffect(() => {
     if (status === "success") {
       successRef.current?.focus();
@@ -37,11 +55,20 @@ export function ContactForm() {
   async function onSubmit(values: ContactInput) {
     const parsed = contactSchema.safeParse(values);
     if (!parsed.success) {
+      let firstInvalid: (typeof FIELD_ORDER)[number] | null = null;
+
       for (const issue of parsed.error.issues) {
         const field = issue.path[0];
-        if (typeof field === "string") {
-          setError(field as keyof ContactInput, { message: issue.message });
-        }
+        if (typeof field !== "string") continue;
+        if (!FIELD_ORDER.includes(field as (typeof FIELD_ORDER)[number])) continue;
+
+        const key = field as (typeof FIELD_ORDER)[number];
+        setError(key, { message: issue.message });
+        if (!firstInvalid) firstInvalid = key;
+      }
+
+      if (firstInvalid) {
+        setFocus(firstInvalid);
       }
       return;
     }
@@ -107,6 +134,10 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+      <div className="sr-only" aria-live="assertive" aria-atomic="true">
+        {errorSummary}
+      </div>
+
       <Field label="Name" error={errors.name?.message} htmlFor="name">
         <input
           id="name"
@@ -199,8 +230,8 @@ function Field({
       </label>
       <div
         className={[
-          "[&_input]:w-full [&_input]:min-w-0 [&_input]:border-b [&_input]:border-border [&_input]:bg-transparent [&_input]:py-3 [&_input]:outline-none",
-          "[&_textarea]:w-full [&_textarea]:min-w-0 [&_textarea]:resize-y [&_textarea]:border-b [&_textarea]:border-border [&_textarea]:bg-transparent [&_textarea]:py-3 [&_textarea]:outline-none",
+          "[&_input]:w-full [&_input]:min-w-0 [&_input]:border-b [&_input]:border-border [&_input]:bg-transparent [&_input]:py-3",
+          "[&_textarea]:w-full [&_textarea]:min-w-0 [&_textarea]:resize-y [&_textarea]:border-b [&_textarea]:border-border [&_textarea]:bg-transparent [&_textarea]:py-3",
           "[&_textarea]:break-words [&_textarea]:whitespace-pre-wrap",
           "[&_input]:transition-[border-color,border-bottom-width] [&_input]:duration-150 [&_input]:ease-out",
           "[&_textarea]:transition-[border-color,border-bottom-width] [&_textarea]:duration-150 [&_textarea]:ease-out",
