@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { track } from "@vercel/analytics";
@@ -11,6 +11,8 @@ import { MobileNav } from "@/components/navigation/MobileNav";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
@@ -47,6 +49,7 @@ export function Navbar() {
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="t-label justify-self-end md:hidden"
           aria-expanded={open}
@@ -56,7 +59,7 @@ export function Navbar() {
           Menu
         </button>
       </Container>
-      <MobileNav open={open} onClose={() => setOpen(false)} />
+      <MobileNav open={open} onClose={closeMenu} triggerRef={menuButtonRef} />
     </header>
   );
 }
